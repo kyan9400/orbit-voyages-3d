@@ -18,11 +18,9 @@ import type { QualitySettings } from "@/lib/quality";
 import { flight } from "@/lib/flight";
 import { OrbitWorld, yieldToMain } from "./world";
 
-function setWebglState(state: "ready" | "failed") {
-  document.documentElement.dataset.webgl = state;
-}
+type FlightProps = { q: QualitySettings; reduced: boolean; onFail: () => void };
 
-function Engine({ q, reduced }: { q: QualitySettings; reduced: boolean }) {
+function Engine({ q, reduced, onFail }: FlightProps) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
@@ -61,13 +59,15 @@ function Engine({ q, reduced }: { q: QualitySettings; reduced: boolean }) {
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (!alive || !world) return;
-          setWebglState("ready");
+          document.documentElement.dataset.webgl = "ready";
           world.startIntro(); // "lights on" while the canvas fades in over the poster
           invalidate();
         }),
       );
     };
-    void warm();
+    void warm().catch(() => {
+      if (alive) onFail();
+    });
 
     const onVisible = () => {
       if (!document.hidden) invalidate();
@@ -85,7 +85,7 @@ function Engine({ q, reduced }: { q: QualitySettings; reduced: boolean }) {
       }
       worldRef.current = null;
     };
-  }, [gl, scene, camera, invalidate, q, reduced]);
+  }, [gl, scene, camera, invalidate, q, reduced, onFail]);
 
   useFrame((state, delta) => {
     const world = worldRef.current;
@@ -128,7 +128,7 @@ function Engine({ q, reduced }: { q: QualitySettings; reduced: boolean }) {
   return null;
 }
 
-export default function FlightCanvas({ q, reduced }: { q: QualitySettings; reduced: boolean }) {
+export default function FlightCanvas({ q, reduced, onFail }: FlightProps) {
   // q was decided by the GPU probe before this chunk was even requested
   const cap = Math.min(q.dprCap, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1);
 
@@ -136,6 +136,7 @@ export default function FlightCanvas({ q, reduced }: { q: QualitySettings; reduc
     <Canvas
       className="flight-canvas"
       frameloop="demand"
+      resize={{ scroll: false }}
       dpr={[1, cap]}
       gl={{ antialias: q.antialias, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ fov: 40, near: 0.05, far: 2000, position: [0, 0, 4] }}
@@ -143,11 +144,11 @@ export default function FlightCanvas({ q, reduced }: { q: QualitySettings; reduc
         gl.setClearColor("#04050a", 1);
         gl.domElement.addEventListener("webglcontextlost", (e) => {
           e.preventDefault();
-          setWebglState("failed");
+          onFail();
         });
       }}
     >
-      <Engine q={q} reduced={reduced} />
+      <Engine q={q} reduced={reduced} onFail={onFail} />
     </Canvas>
   );
 }

@@ -61,7 +61,7 @@ which keeps the first-load bundle small.
   material — including the exhaust plume — is compiled before the canvas is shown. No `backdrop-filter` anywhere.
 - Desktop pointer polish (custom cursor, magnetic buttons) is its own ~1 KB chunk, imported after `load` + idle
   only for a fine pointer with full motion.
-- Full motion by default; the "Reduce motion" toggle (remembered, or `?motion=reduced`) switches to camera cuts
+- Motion follows the system setting or a saved override. Reduced mode (`?motion=reduced`) uses camera cuts
   between shots with no ambient motion. Without WebGL a code-made SVG poster stays in place.
 
 ## Run it

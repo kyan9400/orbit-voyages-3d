@@ -63,7 +63,7 @@ drei `PerformanceMonitor` steps the DPR down on decline.
 The ambient effects (planet spin, cloud drift, ring rotation) request frames at ~30 fps, never in a hidden tab.
 
 ### Reduced motion
-Full motion is the default on first visit; a "Reduce motion" toggle switches it off (remembered in localStorage
+The first visit follows the system setting. The motion toggle overrides it (remembered in localStorage
 `orbit-motion`; `?motion=reduced|full` overrides). Reduced = no ambient spin/drift, no damped sweeps: the camera **cuts** to the shot of the current section.
 
 ### No WebGL / context lost

@@ -434,7 +434,7 @@ html[data-webgl] .backdrop__status {
 .mobile-menu__cta {
   align-self: flex-start;
 }
-/* only with full motion on (full motion is the default; the toggle can turn it off) */
+/* Animate only in full motion mode. */
 .mobile-menu[data-motion="full"] {
   animation: menu-in 0.35s var(--ease);
 }
@@ -504,7 +504,7 @@ html[data-webgl] .backdrop__status {
 }
 
 /* reveal: only once JS is running, only transform + opacity.
-   data-motion follows the visitor's choice (full motion by default, the toggle can reduce it). */
+   data-motion follows the system setting or an explicit override. */
 .reveal-ready .reveal {
   opacity: 0;
   transform: translateY(28px);

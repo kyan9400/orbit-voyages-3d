@@ -10,6 +10,7 @@
   Software renderers (SwiftShader, llvmpipe, …) never download it: the poster
   stays, the page stays fully usable. ?quality=low|medium|high forces it on.
 */
+import { SceneBoundary } from "@/components/SceneBoundary";
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import { getReducedServerSnapshot, getReducedSnapshot, subscribeNoop } from "@/lib/motion";
@@ -30,6 +31,12 @@ type IdleWindow = Window & {
 let quality: QualitySettings | null = null;
 let decided = false;
 const listeners = new Set<() => void>();
+
+function showPoster() {
+  quality = null;
+  document.documentElement.dataset.webgl = "failed";
+  listeners.forEach((notify) => notify());
+}
 
 function decide() {
   if (decided) return;
@@ -71,7 +78,13 @@ export default function Backdrop() {
   return (
     <div className="backdrop" aria-hidden="true">
       <div className="backdrop__poster" style={posterStyle} />
-      <div className="backdrop__canvas">{q && <FlightCanvas q={q} reduced={reduced} />}</div>
+      <div className="backdrop__canvas">
+        {q && (
+          <SceneBoundary onLost={showPoster}>
+            <FlightCanvas q={q} reduced={reduced} onFail={showPoster} />
+          </SceneBoundary>
+        )}
+      </div>
       <div className="backdrop__scrim" />
       <p className="backdrop__status">Plotting trajectory…</p>
     </div>

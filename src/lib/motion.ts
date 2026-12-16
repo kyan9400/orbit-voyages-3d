@@ -1,7 +1,6 @@
 /*
   Motion preference.
-  The site starts in full motion on every first visit. The visitor can switch to
-  reduced motion with the toggle; that choice is remembered (localStorage) and
+  Follow the system preference until the visitor uses the toggle; that choice is remembered (localStorage) and
   respected on later visits. ?motion=full|reduced wins over both.
 */
 
@@ -22,7 +21,7 @@ function readChoice(): Choice {
 /** true = reduced motion. Client only. */
 export function readReducedMotion(): boolean {
   const choice = readChoice();
-  return choice === "reduced";
+  return choice === null ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : choice === "reduced";
 }
 
 /** Save the choice and reload so every system starts in the right mode. */
